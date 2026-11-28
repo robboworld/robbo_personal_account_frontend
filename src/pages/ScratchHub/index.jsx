@@ -7,7 +7,7 @@ import styled, { css, keyframes } from 'styled-components'
 import { PageContent } from '@/components/AccountShell'
 import robboGuestTokens from '@/theme/robboGuestTokens'
 import theme from '@/theme'
-import { getScratchEditorLabel, getScratchEditorUrl } from '@/utils/scratchEditor'
+import { getScratchEditorUrl } from '@/utils/scratchEditor'
 
 const RELEASE_BASE = 'http://files.robbo.ru/Software/RobboScratch3.0/release'
 
@@ -342,10 +342,7 @@ const ScratchHubPage = () => {
                 <FormattedMessage id='scratch_hub.web_title' />
               </WebTitle>
               <WebHint>
-                <FormattedMessage
-                  id='scratch_hub.web_hint'
-                  values={{ editor: getScratchEditorLabel() }}
-                />
+                <FormattedMessage id='scratch_hub.web_hint' />
               </WebHint>
             </div>
             <WebCta>

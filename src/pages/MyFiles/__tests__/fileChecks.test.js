@@ -1,4 +1,9 @@
-import { freeStorageBytes, maxFileSizeMb, precheckUpload } from '../fileChecks'
+import {
+  freeStorageBytes,
+  maxFileSizeMb,
+  precheckUpload,
+  uploadProblemMessage,
+} from '../fileChecks'
 
 import { formatFileSize } from '@/helpers/tariffs'
 
@@ -27,6 +32,21 @@ describe('MyFiles prechecks', () => {
       freeBytes: 5 * MB,
     })
     expect(precheckUpload(file('x.pdf', 4 * MB), free)).toBeNull()
+  })
+
+  it('stops an empty file as empty, not as a wrong type', () => {
+    expect(precheckUpload(file('notes.txt', 0), free)).toEqual({ reason: 'empty' })
+    expect(precheckUpload(file('run.exe', 0), free)).toEqual({ reason: 'type' })
+  })
+
+  it('names the file in the message', () => {
+    const intl = { formatMessage: ({ id }, values) => `${id} ${values?.name}` }
+    expect(uploadProblemMessage(intl, file('a.exe', 1), { reason: 'type' })).toBe(
+      'my_files.type_not_allowed a.exe',
+    )
+    expect(uploadProblemMessage(intl, file('b.txt', 0), { reason: 'empty' })).toBe(
+      'my_files.file_empty b.txt',
+    )
   })
 
   it('lets the backend decide when entitlements are unknown', () => {

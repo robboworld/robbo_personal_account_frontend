@@ -49,6 +49,7 @@ import {
 import { FullAccountBanner, KidBadge } from '@/components/FullAccount'
 import { openLms, getSelectedNavBarKeyFromPath, useAuthRole } from '@/helpers'
 import { KID_LOCKED_NAV_KEYS, useIsKidAccount } from '@/helpers/kidAccount'
+import { greetingName } from '@/helpers/greetingName'
 import { LEGACY_ADMIN_ROUTES, useLegacyAdminEnabled } from '@/helpers/legacyAdminSection'
 import { profileGQL } from '@/graphQL/query/profile'
 import {
@@ -73,7 +74,6 @@ import {
   FULL_ACCOUNT_ROUTE,
 } from '@/constants'
 import { ROLE_ICONS } from '@/constants/roleIcons'
-import { getScratchEditorLabel } from '@/utils/scratchEditor'
 
 const ACTION_ICONS = {
   profile: UserOutlined,
@@ -240,7 +240,6 @@ const Home = () => {
   // A teacher-made kid account: courses are shown locked, with who opens them.
   const isKid = useIsKidAccount()
   const legacyEnabled = useLegacyAdminEnabled()
-  const editorLabel = getScratchEditorLabel()
   const { data: profileData } = useQuery(profileGQL.GET_USER, { fetchPolicy: 'cache-first' })
 
   useEffect(() => {
@@ -254,7 +253,7 @@ const Home = () => {
   })
   const roleBadge = BADGE_ROLES.includes(role) ? ROLE_ICONS[role] : null
   const profile = profileData?.GetUser?.userHttp
-  const firstName = (profile?.firstname || profile?.fullName || '').trim().split(/\s+/)[0] || ''
+  const firstName = greetingName(profile || {}, isKid)
 
   // Legacy-database sections only open errors while that database is off.
   const quickActions = QUICK_ACTION_DEFS.filter(
@@ -359,10 +358,7 @@ const Home = () => {
                         {action.locked ? (
                           <FormattedMessage id='full_account.locked' />
                         ) : (
-                          <FormattedMessage
-                            id={action.descriptionId}
-                            values={{ editor: editorLabel }}
-                          />
+                          <FormattedMessage id={action.descriptionId} />
                         )}
                       </ActionDescription>
                       <ActionCta>
@@ -396,7 +392,7 @@ const Home = () => {
                 <StepItem key={stepId}>
                   <StepIndex>{index + 1}</StepIndex>
                   <StepText>
-                    <FormattedMessage id={stepId} values={{ editor: editorLabel }} />
+                    <FormattedMessage id={stepId} />
                   </StepText>
                 </StepItem>
               ))}

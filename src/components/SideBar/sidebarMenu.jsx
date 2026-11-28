@@ -67,8 +67,10 @@ export const withSidebarIcon = (item, collapsed = false) => {
     ...menuItem,
     ...(locked ? { label: lockedLabel(item.label), 'data-locked': 'true' } : {}),
     'data-icon-accent': accent,
+    // Decoration: Ant Design icons carry role="img" and an English aria-label ("home", "folder"),
+    // which a screen reader read before every item. The item's text is its name.
     icon: (
-      <SidebarIcon $accent={accent} $collapsed={collapsed}>
+      <SidebarIcon $accent={accent} $collapsed={collapsed} aria-hidden='true'>
         {item.icon}
       </SidebarIcon>
     ),

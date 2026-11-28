@@ -22,6 +22,11 @@ export const precheckUpload = (file, entitlements) => {
   if (!isAllowedFileName(file?.name)) {
     return { reason: 'type' }
   }
+  // An empty file has nothing to store; saying "this type is not allowed" sent people looking
+  // for a type problem that is not there.
+  if (Number(file.size) === 0) {
+    return { reason: 'empty' }
+  }
   const limitMb = maxFileSizeMb(entitlements)
   if (limitMb > 0 && file.size > limitMb * MB) {
     return { reason: 'size', limitMb }
@@ -36,7 +41,10 @@ export const precheckUpload = (file, entitlements) => {
 /** The message for a precheckUpload problem. */
 export const uploadProblemMessage = (intl, file, problem) => {
   if (problem.reason === 'type') {
-    return intl.formatMessage({ id: 'my_files.type_not_allowed' })
+    return intl.formatMessage({ id: 'my_files.type_not_allowed' }, { name: file.name })
+  }
+  if (problem.reason === 'empty') {
+    return intl.formatMessage({ id: 'my_files.file_empty' }, { name: file.name })
   }
   if (problem.reason === 'size') {
     return intl.formatMessage(

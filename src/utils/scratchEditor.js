@@ -51,16 +51,6 @@ export function getScratchEditorUrl(projectPageId) {
   return `${base}?${params.toString()}`
 }
 
-/** Editor address as people type it, e.g. "lk.edu.robbo.ru/scratch" or "localhost:8601" (for texts). */
-export function getScratchEditorLabel() {
-  try {
-    const url = new URL(getScratchEditorUrl())
-    return `${url.host}${url.pathname}`.replace(/\/$/, '')
-  } catch {
-    return ''
-  }
-}
-
 /**
  * Open the editor next to the LK: the teacher comes back to the work they are reviewing.
  * @param {string} projectPageId

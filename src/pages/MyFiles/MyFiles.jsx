@@ -10,6 +10,7 @@ import { UploadArea } from './styles'
 
 import { ALLOWED_FILE_ACCEPT } from '@/api/userFiles'
 import StorageMeter from '@/components/StorageMeter'
+import FileFormats from '@/components/FileFormats'
 import UploadProgress from '@/components/UploadProgress'
 import { FileNameCell } from '@/components/FileIcon'
 import { CatalogCount } from '@/components/ProjectCatalog/styles'
@@ -184,6 +185,7 @@ const MyFiles = ({
                       />
                     </p>
                   </Upload.Dragger>
+                  <FileFormats />
                   {upload ? (
                     <UploadProgress
                       name={upload.name}

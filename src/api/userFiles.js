@@ -10,36 +10,30 @@ import { apiBase } from '@/api/authRefresh'
 // Matches the backend uploadTimeout: 50 MB on a slow line takes minutes, not the default 30 s.
 const UPLOAD_TIMEOUT_MS = 10 * 60 * 1000
 
-/** Extensions the backend accepts (it checks the content too); value for Upload `accept`. */
-export const ALLOWED_FILE_EXTENSIONS = Object.freeze([
-  '.png',
-  '.jpg',
-  '.jpeg',
-  '.webp',
-  '.gif',
-  '.pdf',
-  '.docx',
-  '.xlsx',
-  '.pptx',
-  '.odt',
-  '.txt',
-  '.sb3',
-  '.mp3',
-  '.wav',
-  '.ogg',
-  '.zip',
-  '.sb',
-  '.sb2',
-  '.sjr',
-  '.ino',
-  '.stl',
-  '.fcstd',
-  '.skp',
-  '.py',
-  '.blend',
-  '.aia',
-  '.apk',
+/**
+ * What may be uploaded, by kind of file: the one list the upload checks (ALLOWED_FILE_EXTENSIONS) and
+ * the format list under the upload area are built from. Same set as kindByExt in the backend
+ * (userfiles/usecase/sniff.go), which also checks the content. id names my_files.format_group.<id>.
+ */
+export const FILE_FORMAT_GROUPS = Object.freeze([
+  { id: 'images', extensions: ['.png', '.jpg', '.jpeg', '.gif', '.webp'] },
+  { id: 'documents', extensions: ['.pdf', '.docx', '.xlsx', '.pptx', '.odt', '.txt'] },
+  { id: 'scratch', extensions: ['.sb', '.sb2', '.sb3', '.sjr'] },
+  { id: 'code', extensions: ['.py', '.ino'] },
+  { id: 'models', extensions: ['.stl', '.fcstd', '.skp', '.blend'] },
+  { id: 'apps', extensions: ['.aia', '.apk'] },
+  { id: 'audio', extensions: ['.mp3', '.wav', '.ogg'] },
+  { id: 'archives', extensions: ['.zip'] },
 ])
+
+/** Extensions the backend accepts (it checks the content too); value for Upload `accept`. */
+export const ALLOWED_FILE_EXTENSIONS = Object.freeze(FILE_FORMAT_GROUPS.flatMap(g => g.extensions))
+
+// How a format is written for people, where upper case is not its usual spelling.
+const FORMAT_LABELS = { '.fcstd': 'FCStd', '.webp': 'WebP' }
+
+/** ".fcstd" → "FCStd", ".png" → "PNG". */
+export const formatLabel = ext => FORMAT_LABELS[ext] || ext.slice(1).toUpperCase()
 
 export const ALLOWED_FILE_ACCEPT = ALLOWED_FILE_EXTENSIONS.join(',')
 

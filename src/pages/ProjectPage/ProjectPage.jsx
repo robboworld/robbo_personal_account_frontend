@@ -70,7 +70,6 @@ import {
   uploadProjectPreview,
   uploadProjectSb3,
 } from '@/api/projectPage'
-import { tryRefreshAccessToken } from '@/api/authRefresh'
 import { getEntitlements } from '@/api/licensing'
 import { isUploadCanceled } from '@/api/userFiles'
 import {
@@ -82,14 +81,7 @@ import {
 import { openScratchEditor } from '@/utils/scratchEditor'
 import { projectPageMutationGraphQL } from '@/graphQL/mutation/projectPage'
 import { formatDateTime } from '@/helpers/formatDateTime'
-import {
-  RequireAuth,
-  fetchOidcStatus,
-  isAccessTokenExpired,
-  isOidcSsoEnabled,
-  useAuthRole,
-} from '@/helpers'
-import { hasLmsPasswordFallback } from '@/helpers/oidcSession'
+import { RequireAuth, useAuthRole } from '@/helpers'
 import { useActions } from '@/helpers/useActions'
 import { displayProjectTitle } from '@/helpers/intl'
 import Loader from '@/components/Loader'
@@ -99,9 +91,10 @@ import { getProjectPageById, clearProjectPageState } from '@/actions'
 import RobboGuestFonts from '@/theme/robboGuestFonts'
 import robboGuestTokens from '@/theme/robboGuestTokens'
 import { ProjectTag, ProjectTagList } from '@/components/ProjectCatalog/styles'
-import { getAccessToken } from '@/helpers/accessTokenMemory'
 import { EditingNote, TeacherEditNote } from '@/pages/StudentClasses/AssignmentStatus'
 import { apiErrorMessage } from '@/helpers/apiErrorMessage'
+import { useSoftSession } from '@/helpers/useSoftSession'
+import { useIsKidAccount } from '@/helpers/kidAccount'
 
 // A project created in the LK has no .sb3 until it is saved once in the editor.
 const sb3DownloadError = (e, intl) =>
@@ -390,6 +383,10 @@ function AuthenticatedProjectView({ projectPageId, token }) {
   // A teacher of the class changes the blocks of work on review, and nothing else on this page.
   const teacherCanEdit = Boolean(projectPage?.teacherCanEdit)
   const canEditTags = canEdit || isSuperAdmin
+  // The server refuses the public gallery to a kid account (KID_CANNOT_PUBLISH); taking a project
+  // published earlier out of it stays possible.
+  const isKid = useIsKidAccount()
+  const canTogglePublish = canEdit && (!isKid || Boolean(projectPage?.isShared))
 
   const loadedPageId = projectPage?.projectPageId
   const loadedLandingFeatured = projectPage?.landingFeatured
@@ -881,7 +878,7 @@ function AuthenticatedProjectView({ projectPageId, token }) {
                         <FormattedMessage id='project_page.save' />
                       </PrimaryAction>
                     )}
-                    {canEdit && (
+                    {canTogglePublish && (
                       <ActionButton
                         type={projectPage.isShared ? 'default' : 'primary'}
                         htmlType='button'
@@ -1055,75 +1052,13 @@ function AuthenticatedProjectView({ projectPageId, token }) {
   )
 }
 
-function readStoredAccessToken() {
-  const token = getAccessToken()
-  if (!token || token === 'null') {
-    return null
-  }
-  if (isAccessTokenExpired(token)) {
-    return null
-  }
-  return token
-}
-
 /**
- * Soft session probe: JWT and/or OIDC BFF cookie.
+ * Soft session probe: JWT and/or OIDC BFF cookie (useSoftSession).
  * Does not use OidcSessionProvider (that redirects unauthenticated users to login).
  */
 export default () => {
   const { projectPageId } = useParams()
-  const [probe, setProbe] = useState({ status: 'loading', token: null })
-
-  useEffect(() => {
-    let cancelled = false
-
-    const run = async () => {
-      const done = probeResult => {
-        if (!cancelled) {
-          setProbe(probeResult)
-        }
-      }
-      const token = readStoredAccessToken()
-      if (token) {
-        done({ status: 'auth', token })
-        return
-      }
-
-      // SSO: ask for the session first. A BFF cookie session needs no access token, and
-      // /auth/refresh can only help after a password login (refresh_token cookie): calling
-      // it first meant two failed refresh requests on every project page.
-      let refreshUseful = true
-      if (isOidcSsoEnabled()) {
-        try {
-          const status = await fetchOidcStatus()
-          if (status?.authenticated) {
-            done({ status: 'auth', token: '' })
-            return
-          }
-          refreshUseful = hasLmsPasswordFallback(status)
-        } catch (_) {
-          // status unavailable: still try a password session below
-        }
-      }
-
-      if (refreshUseful) {
-        const refreshed = await tryRefreshAccessToken()
-        if (refreshed) {
-          done({ status: 'auth', token: refreshed })
-          return
-        }
-      }
-
-      if (!cancelled) {
-        setProbe({ status: 'guest', token: null })
-      }
-    }
-
-    run()
-    return () => {
-      cancelled = true
-    }
-  }, [projectPageId])
+  const probe = useSoftSession(projectPageId)
 
   if (probe.status === 'loading') {
     return <Loader />

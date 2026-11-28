@@ -55,6 +55,7 @@ describe('apiErrorMessage', () => {
   it('maps the file cloud codes', () => {
     const cases = [
       [415, 'FILE_TYPE_NOT_ALLOWED', 'errors.file_type_not_allowed'],
+      [400, 'FILE_EMPTY', 'errors.file_empty'],
       [409, 'FILE_SIZE_EXCEEDED', 'errors.file_too_large'],
       [409, 'STORAGE_QUOTA_EXCEEDED', 'errors.storage_quota_exceeded'],
       [409, 'FILE_COUNT_EXCEEDED', 'errors.file_count_exceeded'],

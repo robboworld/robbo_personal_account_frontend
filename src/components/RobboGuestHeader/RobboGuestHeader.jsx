@@ -4,11 +4,12 @@ import { FormattedMessage, useIntl } from 'react-intl'
 import { useSelector } from 'react-redux'
 
 import robboGuestTokens from '@/theme/robboGuestTokens'
-import { LK_SSO_WITH_LMS_ENABLED } from '@/constants'
+import { HOME_PAGE_ROUTE, LK_SSO_WITH_LMS_ENABLED } from '@/constants'
 import { lmsRegisterUrl, openEdxLoginUrlAtBuild } from '@/helpers/oidcSession'
 import { changeLanguage } from '@/actions'
 import { useActions } from '@/helpers/useActions'
 import { getAppState } from '@/reducers/app'
+import { useSoftSession } from '@/helpers/useSoftSession'
 
 const Topbar = styled.header`
   position: sticky;
@@ -159,6 +160,14 @@ const BtnOutline = styled(TopbarBtn)`
   border: 1px solid #fff !important;
 `
 
+const SignInButtons = styled.span`
+  display: contents;
+
+  & > * {
+    visibility: ${({ $hidden }) => ($hidden ? 'hidden' : 'visible')};
+  }
+`
+
 const loginHref = LK_SSO_WITH_LMS_ENABLED ? openEdxLoginUrlAtBuild() : '/login'
 const registerHref = LK_SSO_WITH_LMS_ENABLED ? lmsRegisterUrl() : '/register'
 
@@ -178,6 +187,8 @@ const RobboGuestHeader = () => {
   const actions = useActions({ changeLanguage }, [])
   // Two interface languages: the toggle offers the other one.
   const nextLanguage = language === 'en' ? 'ru' : 'en'
+  // The landing, explore and a public project use this header for guests and the signed-in alike.
+  const session = useSoftSession()
   return (
     <Topbar role='banner'>
       <Main>
@@ -198,12 +209,22 @@ const RobboGuestHeader = () => {
               onClick={() => actions.changeLanguage(nextLanguage)}>
               <FormattedMessage id='guest_header.switch_language_short' />
             </LangToggle>
-            <BtnSolid href={loginHref}>
-              <FormattedMessage id='guest_header.sign_in' />
-            </BtnSolid>
-            <BtnOutline href={registerHref}>
-              <FormattedMessage id='guest_header.sign_up' />
-            </BtnOutline>
+            {session.status === 'auth' ? (
+              <BtnSolid href={HOME_PAGE_ROUTE}>
+                <FormattedMessage id='guest_header.cabinet' />
+              </BtnSolid>
+            ) : (
+              // Hidden, not absent, while the session is checked: the bar keeps its width and a
+              // signed-in visitor never sees "Вход" flash.
+              <SignInButtons $hidden={session.status === 'loading'}>
+                <BtnSolid href={loginHref}>
+                  <FormattedMessage id='guest_header.sign_in' />
+                </BtnSolid>
+                <BtnOutline href={registerHref}>
+                  <FormattedMessage id='guest_header.sign_up' />
+                </BtnOutline>
+              </SignInButtons>
+            )}
           </Actions>
         </Trailing>
       </Main>

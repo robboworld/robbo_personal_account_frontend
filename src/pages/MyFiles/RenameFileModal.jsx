@@ -15,6 +15,7 @@ const RenameFileModal = ({ file, saving, onCancel, onSubmit }) => {
   const [form] = Form.useForm()
   const { stem, ext } = splitFileName(file.name)
   const invalid = intl.formatMessage({ id: 'my_files.rename_invalid' })
+  const required = intl.formatMessage({ id: 'my_files.rename_required' })
 
   return (
     <Modal
@@ -39,7 +40,7 @@ const RenameFileModal = ({ file, saving, onCancel, onSubmit }) => {
             </RenameHint>
           }
           rules={[
-            { required: true, whitespace: true, message: invalid },
+            { required: true, whitespace: true, message: required },
             { pattern: /^[^/\\]*$/, message: invalid },
           ]}>
           <Input

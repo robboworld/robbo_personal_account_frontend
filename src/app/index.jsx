@@ -54,6 +54,7 @@ import LegacySection from '@/components/LegacySection'
 import ProdBuildWarning from '@/components/ProdBuildWarning'
 import { ProtectedRoute, PublicAuthGate } from '@/helpers'
 import { useIsKidAccount } from '@/helpers/kidAccount'
+import ScrollToTop from '@/helpers/ScrollToTop'
 
 import HomePage from '@/pages/Home'
 import ProfilePage from '@/pages/Profile'
@@ -234,6 +235,7 @@ const Application = () => (
       width: '100%',
     }}>
     <ProdBuildWarning />
+    <ScrollToTop />
     <Suspense fallback={<Loader />}>
       <AppRoutes />
     </Suspense>

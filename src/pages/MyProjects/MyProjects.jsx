@@ -58,7 +58,7 @@ import {
   staggerContainer,
   staggerItem,
 } from '@/components/AccountShell'
-import { openScratchEditor, getScratchEditorLabel } from '@/utils/scratchEditor'
+import { openScratchEditor } from '@/utils/scratchEditor'
 
 const { confirm } = Modal
 const SKELETON_COUNT = 6
@@ -123,10 +123,7 @@ const MyProjects = ({
                 <FormattedMessage id='my_projects.title' />
               </HeroTitle>
               <HeroLead>
-                <FormattedMessage
-                  id='home.action.projects.description'
-                  values={{ editor: getScratchEditorLabel() }}
-                />
+                <FormattedMessage id='home.action.projects.description' />
               </HeroLead>
             </HeroInner>
             <HeroActions>

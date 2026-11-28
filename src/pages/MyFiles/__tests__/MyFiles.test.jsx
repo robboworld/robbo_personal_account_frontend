@@ -146,6 +146,18 @@ describe('MyFilesPage', () => {
     expect(api.renameFile).not.toHaveBeenCalled()
   })
 
+  it('asks for a name when the new name is empty', async () => {
+    api.listFiles.mockResolvedValue([{ id: 'f1', name: 'a.txt', sizeBytes: 1, createdAt: '' }])
+    renderPage(<MyFilesPage />)
+
+    fireEvent.click(await screen.findByLabelText('Переименовать'))
+    fireEvent.change(await screen.findByLabelText('Новое имя'), { target: { value: '  ' } })
+    fireEvent.click(screen.getByText('Сохранить'))
+    expect(await screen.findByText('Введите имя файла.')).toBeTruthy()
+    expect(screen.queryByText('Введите имя без символов / и \\.')).toBeNull()
+    expect(api.renameFile).not.toHaveBeenCalled()
+  })
+
   it('keeps the dialog open with the error when the rename fails', async () => {
     api.listFiles.mockResolvedValue([{ id: 'f1', name: 'a.txt', sizeBytes: 1, createdAt: '' }])
     api.renameFile.mockRejectedValue({ response: { status: 500, data: {} } })

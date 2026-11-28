@@ -1,4 +1,4 @@
-import { getScratchEditorLabel, getScratchEditorUrl } from '../scratchEditor'
+import { getScratchEditorUrl } from '../scratchEditor'
 
 jest.mock('@/config', () => ({
   __esModule: true,
@@ -17,9 +17,5 @@ describe('getScratchEditorUrl', () => {
 
   it('defaults to Russian and works without a project', () => {
     expect(getScratchEditorUrl()).toBe('https://lk.example.org/scratch/?locale=ru')
-  })
-
-  it('labels the editor by host and path only', () => {
-    expect(getScratchEditorLabel()).toBe('lk.example.org/scratch')
   })
 })

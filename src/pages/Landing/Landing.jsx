@@ -385,9 +385,6 @@ const Landing = () => {
           <a href='#educators'>
             <FormattedMessage id='landing.links.educators' />
           </a>
-          <a href='#educators'>
-            <FormattedMessage id='landing.links.parents' />
-          </a>
         </IntroLinks>
 
         <Band id='featured' {...sectionReveal}>
