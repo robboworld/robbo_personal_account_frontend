@@ -169,7 +169,8 @@ const SignInButtons = styled.span`
 `
 
 const loginHref = LK_SSO_WITH_LMS_ENABLED ? openEdxLoginUrlAtBuild() : '/login'
-const registerHref = LK_SSO_WITH_LMS_ENABLED ? lmsRegisterUrl() : '/register'
+// Sign-up is only in the LMS.
+const registerHref = lmsRegisterUrl()
 
 // Same size as the sign-in buttons; outlined in white so it reads as secondary.
 const LangToggle = styled(TopbarBtn).attrs({ as: 'button' })`

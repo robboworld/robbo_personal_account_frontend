@@ -3,14 +3,11 @@ import { handleActions } from 'redux-actions'
 import {
   signInSucces,
   signInFailed,
-  signUpSuccess,
-  signUpFailed,
   signOutSuccess,
   signOutFailed,
   checkAuthSuccess,
   checkAuthFailed,
   signInRequest,
-  signUpRequest,
   clearLoginState,
   signOutRequest,
   checkAuthRequest,
@@ -22,7 +19,6 @@ const INITIAL_STATE = {
   userId: null,
   isAuth: false,
   loginLoading: false,
-  signUpLoading: false,
   loginStreak: { current: 0, longest: 0 },
 }
 
@@ -41,15 +37,6 @@ export default handleActions(
     },
     [signInFailed](state, action) {
       return { ...state, isAuth: false, loginLoading: false }
-    },
-    [signUpRequest](state, action) {
-      return { ...state, signUpLoading: true }
-    },
-    [signUpSuccess](state) {
-      return { ...state, isAuth: true, signUpLoading: false }
-    },
-    [signUpFailed](state, action) {
-      return { ...state, signUpLoading: false }
     },
     [signOutRequest](state) {
       return { ...state, loginLoading: true }

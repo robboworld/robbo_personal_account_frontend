@@ -1,21 +1,16 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import { Alert } from 'antd'
-import { useDispatch, useSelector } from 'react-redux'
-import { Navigate, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import { Navigate, useLocation, useOutletContext } from 'react-router-dom'
 import { useIntl } from 'react-intl'
 
 import AuthLayout from '@/components/AuthLayout'
 import Loader from '@/components/Loader'
 import OidcAuthErrorFallback from '@/components/OidcAuthErrorFallback'
 import LoginContent from '@/components/PageLayoutLogin/PageLayoutLogin'
-import RegisterForm from '@/components/RegisterForm'
-import { backupLoginForm, backupRegistrationForm } from '@/actions/authForms'
 import { formatInactiveBanDescription, parseInactiveLoginSearch } from '@/helpers/inactiveLogin'
 import { redirectToOidcLogin, shouldBlockOpenEdxAuthRedirect } from '@/helpers/oidcSession'
-import { HOME_PAGE_ROUTE, LOGIN_PAGE_ROUTE, REGISTER_PAGE_ROUTE } from '@/constants'
-
-const resolvePageFromPath = pathname =>
-  pathname === LOGIN_PAGE_ROUTE ? LOGIN_PAGE_ROUTE : REGISTER_PAGE_ROUTE
+import { HOME_PAGE_ROUTE } from '@/constants'
 
 const parseLoginQueryError = (search, intl) => {
   const params = new URLSearchParams(search || '')
@@ -36,25 +31,18 @@ const parseLoginQueryError = (search, intl) => {
   return intl.formatMessage({ id })
 }
 
+// The LK login page. Sign-up is only in the LMS: /register redirects there (LmsRegisterRedirect).
 const Logistration = () => {
-  const dispatch = useDispatch()
-  const navigate = useNavigate()
   const location = useLocation()
   const intl = useIntl()
   const { showOidcLogin = false, hybridAuth = false } = useOutletContext() || {}
-  const [activeTab, setActiveTab] = useState(() => resolvePageFromPath(location.pathname))
   const inactiveBan = parseInactiveLoginSearch(location.search)
   const openEdxAuthOnly = showOidcLogin && !hybridAuth
   const queryLoginError = parseLoginQueryError(location.search, intl)
   const blockOidcRedirect = shouldBlockOpenEdxAuthRedirect(location.search)
-  const redirectLoginToOidc =
-    openEdxAuthOnly && activeTab === LOGIN_PAGE_ROUTE && !blockOidcRedirect
+  const redirectLoginToOidc = openEdxAuthOnly && !blockOidcRedirect
 
   const isAuth = useSelector(state => state.login.isAuth)
-
-  useEffect(() => {
-    setActiveTab(resolvePageFromPath(location.pathname))
-  }, [location.pathname])
 
   useEffect(() => {
     if (!redirectLoginToOidc) {
@@ -63,23 +51,6 @@ const Logistration = () => {
     redirectToOidcLogin(location.search, 'login')
     return undefined
   }, [redirectLoginToOidc, location.search])
-
-  const handleOnSelect = tabKey => {
-    if (tabKey === activeTab) {
-      return
-    }
-
-    if (tabKey === LOGIN_PAGE_ROUTE) {
-      dispatch(backupRegistrationForm())
-    } else if (tabKey === REGISTER_PAGE_ROUTE) {
-      dispatch(backupLoginForm())
-    }
-
-    setActiveTab(tabKey)
-    const params = new URLSearchParams(location.search)
-    const join = params.get('join')
-    navigate(join ? `${tabKey}?join=${encodeURIComponent(join)}` : tabKey, { replace: true })
-  }
 
   if (isAuth) {
     const params = new URLSearchParams(location.search)
@@ -90,7 +61,7 @@ const Logistration = () => {
     return <Navigate to={HOME_PAGE_ROUTE} replace />
   }
 
-  if (openEdxAuthOnly && activeTab === LOGIN_PAGE_ROUTE) {
+  if (openEdxAuthOnly) {
     if (blockOidcRedirect) {
       const inactiveAlert = inactiveBan ? (
         <Alert
@@ -117,22 +88,13 @@ const Logistration = () => {
   ) : null
 
   return (
-    <AuthLayout
-      selectedPage={activeTab}
-      onTabSelect={handleOnSelect}
-      openEdxAuthOnly={openEdxAuthOnly}>
-      {activeTab === LOGIN_PAGE_ROUTE ? (
-        <React.Fragment>
-          {inactiveAlert}
-          <LoginContent
-            showOidcLogin={showOidcLogin}
-            hybridAuth={hybridAuth}
-            initialLoginError={queryLoginError}
-          />
-        </React.Fragment>
-      ) : (
-        <RegisterForm showOidcAfterSignupHint={showOidcLogin && !hybridAuth} />
-      )}
+    <AuthLayout>
+      {inactiveAlert}
+      <LoginContent
+        showOidcLogin={showOidcLogin}
+        hybridAuth={hybridAuth}
+        initialLoginError={queryLoginError}
+      />
     </AuthLayout>
   )
 }

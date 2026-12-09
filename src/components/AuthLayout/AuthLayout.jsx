@@ -23,19 +23,13 @@ import {
   AuthTextLink,
 } from './styles'
 
-import { LANDING_PAGE_ROUTE, LOGIN_PAGE_ROUTE, REGISTER_PAGE_ROUTE } from '@/constants'
+import { LANDING_PAGE_ROUTE, LOGIN_PAGE_ROUTE } from '@/constants'
 import { lmsRegisterUrl } from '@/helpers/oidcSession'
 
-const AuthLayout = ({ selectedPage, onTabSelect, openEdxAuthOnly = false, children }) => {
+// The login page shell. The register tab opens the LMS: sign-up is only there.
+const AuthLayout = ({ children }) => {
   const navigate = useNavigate()
   const intl = useIntl()
-
-  const handleTabClick = (event, tabKey) => {
-    event.preventDefault()
-    onTabSelect(tabKey)
-  }
-
-  const registerHref = openEdxAuthOnly ? lmsRegisterUrl() : REGISTER_PAGE_ROUTE
 
   return (
     <AuthShell className='robbo-auth-standalone-shell'>
@@ -67,24 +61,15 @@ const AuthLayout = ({ selectedPage, onTabSelect, openEdxAuthOnly = false, childr
                   <AuthTabs
                     role='tablist'
                     aria-label={intl.formatMessage({ id: 'auth_layout.tabs_aria' })}>
-                    <AuthTabLink
-                      role='tab'
-                      $active={selectedPage === REGISTER_PAGE_ROUTE}
-                      aria-selected={selectedPage === REGISTER_PAGE_ROUTE}
-                      href={registerHref}
-                      onClick={
-                        openEdxAuthOnly
-                          ? undefined
-                          : event => handleTabClick(event, REGISTER_PAGE_ROUTE)
-                      }>
+                    <AuthTabLink role='tab' $active={false} aria-selected={false} href={lmsRegisterUrl()}>
                       <FormattedMessage id='auth_layout.tab_register' />
                     </AuthTabLink>
                     <AuthTabLink
                       role='tab'
-                      $active={selectedPage === LOGIN_PAGE_ROUTE}
-                      aria-selected={selectedPage === LOGIN_PAGE_ROUTE}
+                      $active
+                      aria-selected
                       href={LOGIN_PAGE_ROUTE}
-                      onClick={event => handleTabClick(event, LOGIN_PAGE_ROUTE)}>
+                      onClick={event => event.preventDefault()}>
                       <FormattedMessage id='auth_layout.tab_login' />
                     </AuthTabLink>
                   </AuthTabs>
@@ -109,9 +94,6 @@ const AuthLayout = ({ selectedPage, onTabSelect, openEdxAuthOnly = false, childr
 }
 
 AuthLayout.propTypes = {
-  selectedPage: PropTypes.oneOf([LOGIN_PAGE_ROUTE, REGISTER_PAGE_ROUTE]).isRequired,
-  onTabSelect: PropTypes.func.isRequired,
-  openEdxAuthOnly: PropTypes.bool,
   children: PropTypes.node.isRequired,
 }
 

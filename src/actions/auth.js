@@ -4,9 +4,6 @@ import {
   SIGN_IN_SUCCESS,
   SIGN_IN_FAILED,
   SIGN_IN,
-  SIGN_UP_FAILED,
-  SIGN_UP,
-  SIGN_UP_SUCCESS,
   SIGN_OUT,
   SIGN_OUT_SUCCESS,
   SIGN_OUT_FAILED,
@@ -32,25 +29,6 @@ export const signInSucces = createAction(SIGN_IN_SUCCESS, response => {
 })
 
 export const signInFailed = createAction(SIGN_IN_FAILED, error => {
-  return {
-    error,
-  }
-})
-
-export const signUpRequest = createAction(SIGN_UP, ({ user, role }) => {
-  return {
-    user,
-    role,
-  }
-})
-
-export const signUpSuccess = createAction(SIGN_UP_SUCCESS, response => {
-  return {
-    response,
-  }
-})
-
-export const signUpFailed = createAction(SIGN_UP_FAILED, error => {
   return {
     error,
   }

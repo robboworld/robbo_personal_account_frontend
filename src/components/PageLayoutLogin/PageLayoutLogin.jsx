@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom'
 import SignInForm from '@/components/SignInForm'
 import { AuthFormStyles, OidcBlock, OidcHint } from '@/components/AuthLayout'
 import { useActions } from '@/helpers'
-import { signInRequest, signUpRequest } from '@/actions'
+import { signInRequest } from '@/actions'
 import { redirectToOidcStart, resolveLoginReturnTo } from '@/helpers/oidcSession'
 
 const LoginContent = ({
@@ -16,7 +16,7 @@ const LoginContent = ({
   initialLoginError = null,
   children,
 }) => {
-  const actions = useActions({ signInRequest, signUpRequest }, [])
+  const actions = useActions({ signInRequest }, [])
   const location = useLocation()
   const params = new URLSearchParams(location.search || '')
   const ssoAttempted = params.get('sso_attempted') === '1'

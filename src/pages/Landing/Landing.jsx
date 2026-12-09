@@ -83,8 +83,6 @@ import {
   CLASS_LOGIN_CODE_ROUTE,
   EXPLORE_ROUTE,
   MY_LICENSES_ROUTE,
-  REGISTER_PAGE_ROUTE,
-  LK_SSO_WITH_LMS_ENABLED,
 } from '@/constants'
 import { lmsRegisterUrl, takeAfterLogout } from '@/helpers/oidcSession'
 import {
@@ -167,8 +165,9 @@ const OLYMPIAD_TIMELINE = [
   },
 ]
 
-const FREE_REGISTER_TARGET = LK_SSO_WITH_LMS_ENABLED ? lmsRegisterUrl() : REGISTER_PAGE_ROUTE
-const FREE_REGISTER_EXTERNAL = LK_SSO_WITH_LMS_ENABLED
+// Sign-up is only in the LMS.
+const FREE_REGISTER_TARGET = lmsRegisterUrl()
+const FREE_REGISTER_EXTERNAL = true
 
 const TARIFFS = [
   {

@@ -59,7 +59,7 @@ import ScrollToTop from '@/helpers/ScrollToTop'
 import HomePage from '@/pages/Home'
 import ProfilePage from '@/pages/Profile'
 import Logistration from '@/pages/Logistration'
-import RegisterEntry from '@/pages/RegisterEntry'
+import LmsRegisterRedirect from '@/pages/LmsRegisterRedirect'
 
 const Landing = lazy(() => import('@/pages/Landing'))
 const Explore = lazy(() => import('@/pages/Explore'))
@@ -125,7 +125,8 @@ const AppRoutes = () => (
     <Route path={OIDC_CALLBACK_ROUTE} element={<OidcCallback />} />
     <Route element={<PublicAuthGate />}>
       <Route path={LOGIN_PAGE_ROUTE} element={<Logistration />} />
-      <Route path={REGISTER_PAGE_ROUTE} element={<RegisterEntry />} />
+      {/* Sign-up is only in the LMS; the short LK address stays for printed links. */}
+      <Route path={REGISTER_PAGE_ROUTE} element={<LmsRegisterRedirect />} />
     </Route>
 
     {/* Public + authenticated project page (guest uses landing header; owner uses LK shell). */}
