@@ -1,5 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, Checkbox, Empty, Input, List, Space, Spin, Tag, Typography, message } from 'antd'
+import {
+  Button,
+  Checkbox,
+  Empty,
+  Input,
+  List,
+  Space,
+  Spin,
+  Tag,
+  Tooltip,
+  Typography,
+  message,
+} from 'antd'
 import { useIntl, FormattedMessage } from 'react-intl'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -42,6 +54,39 @@ const CONTENT_PARAM = 'user'
 // Without a query the page lists everyone newest first, PAGE_SIZE at a time.
 const PAGE_SIZE = 50
 const SEARCH_LIMIT = 30
+
+/** Account status from the API; an older API without `status` only knows the LMS flag. */
+export const statusFromHit = hit => {
+  if (hit?.status === 'banned' || hit?.status === 'inactive' || hit?.status === 'active') {
+    return hit.status
+  }
+  return hit?.isActive === false ? 'inactive' : 'active'
+}
+
+// LMS is_active=0 alone is "not activated" (usually an unconfirmed email); only an LK ban is "banned".
+const StatusTag = ({ status }) => {
+  if (status === 'banned') {
+    return (
+      <Tag color='error'>
+        <FormattedMessage id='users_moderation.badge_banned' />
+      </Tag>
+    )
+  }
+  if (status === 'inactive') {
+    return (
+      <Tooltip title={<FormattedMessage id='users_moderation.badge_inactive_hint' />}>
+        <Tag color='warning'>
+          <FormattedMessage id='users_moderation.badge_inactive' />
+        </Tag>
+      </Tooltip>
+    )
+  }
+  return (
+    <Tag color='success'>
+      <FormattedMessage id='users_moderation.badge_active' />
+    </Tag>
+  )
+}
 
 const UserModerationPage = () => {
   const intl = useIntl()
@@ -244,7 +289,6 @@ const UserModerationPage = () => {
                   renderItem={hit => {
                     const roleId =
                       USER_ROLE_MESSAGE_IDS[roleFromHit(hit)] || USER_ROLE_MESSAGE_IDS[STUDENT]
-                    const active = hit.isActive !== false
                     return (
                       <List.Item
                         actions={[
@@ -266,15 +310,7 @@ const UserModerationPage = () => {
                           title={
                             <Space wrap>
                               <Text strong>{hit.username}</Text>
-                              {active ? (
-                                <Tag color='success'>
-                                  <FormattedMessage id='users_moderation.badge_active' />
-                                </Tag>
-                              ) : (
-                                <Tag color='error'>
-                                  <FormattedMessage id='users_moderation.badge_banned' />
-                                </Tag>
-                              )}
+                              <StatusTag status={statusFromHit(hit)} />
                               {roleFromHit(hit) === SUPER_ADMIN || roleFromHit(hit) === TEACHER ? (
                                 <Tag>
                                   <FormattedMessage id={roleId} />
