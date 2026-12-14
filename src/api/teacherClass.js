@@ -33,6 +33,21 @@ export const listMembers = classId => instance.get(`/api/teacher/classes/${class
 export const addMembers = (classId, body) =>
   instance.post(`/api/teacher/classes/${classId}/members`, body)
 
+export const listMemberInvitations = classId =>
+  instance.get(`/api/teacher/classes/${classId}/invitations`)
+
+export const cancelMemberInvitation = (classId, invitationId) =>
+  instance.delete(`/api/teacher/classes/${classId}/invitations/${invitationId}`)
+
+/** Invitations to classes for the signed-in student's email. */
+export const listStudentInvitations = () => instance.get('/api/student/invitations')
+
+export const acceptInvitation = invitationId =>
+  instance.post(`/api/student/invitations/${invitationId}/accept`)
+
+export const declineInvitation = invitationId =>
+  instance.post(`/api/student/invitations/${invitationId}/decline`)
+
 export const removeMember = (classId, username) =>
   instance.delete(`/api/teacher/classes/${classId}/members/${encodeURIComponent(username)}`)
 

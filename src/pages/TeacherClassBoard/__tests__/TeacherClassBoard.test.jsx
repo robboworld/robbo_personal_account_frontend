@@ -10,6 +10,9 @@ import { renderPage } from '@/testUtils'
 jest.mock('@/api/teacherClass', () => ({
   getTeacherClass: jest.fn(),
   listMembers: jest.fn(),
+  addMembers: jest.fn(),
+  listMemberInvitations: jest.fn(),
+  cancelMemberInvitation: jest.fn(),
   progressMatrix: jest.fn(),
   listAssignments: jest.fn(),
   listSubmissions: jest.fn(),
@@ -30,17 +33,28 @@ jest.mock('@/api/notifications', () => ({
 jest.mock('@apollo/client/react', () => ({ useQuery: () => ({ data: null }) }))
 jest.mock('@/components/ScratchPlayerEmbed', () => () => null)
 
-// antd Segmented and Table measure themselves; jsdom has no ResizeObserver.
+// antd Segmented and Table measure themselves; jsdom has no ResizeObserver. antd forms batch
+// field updates through MessageChannel, which jsdom lacks too; set after the imports, so React's
+// scheduler keeps its setTimeout path and only the form uses it.
+class TimeoutMessageChannel {
+  constructor() {
+    this.port1 = { onmessage: null }
+    this.port2 = { postMessage: () => setTimeout(() => this.port1.onmessage?.({})) }
+  }
+}
+
 beforeAll(() => {
   global.ResizeObserver = class {
     observe() {}
     unobserve() {}
     disconnect() {}
   }
+  global.MessageChannel = TimeoutMessageChannel
 })
 
 afterAll(() => {
   delete global.ResizeObserver
+  delete global.MessageChannel
 })
 
 const rowOf = name => screen.getByText(name).closest('tr')
@@ -243,6 +257,41 @@ describe('TeacherClassBoardPage work tab', () => {
     expect(await screen.findByText('Со-преподаватели')).toBeTruthy()
     expect(screen.queryByText('Переименовать')).toBeNull()
     expect(screen.queryByText('Архивировать класс')).toBeNull()
+  })
+
+  // renderPage has no route, so classId is undefined here.
+  it('invites by email and shows only the emails typed, pending', async () => {
+    api.listMemberInvitations.mockResolvedValue({ data: { items: [] } })
+    api.addMembers.mockResolvedValue({ data: { invited: 2, invalid: ['oops'] } })
+    renderPage(<TeacherClassBoardPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Ученики/ }))
+    await waitFor(() => expect(api.listMemberInvitations).toHaveBeenCalled())
+    expect(await screen.findByText('Ожидающих приглашений нет')).toBeTruthy()
+
+    api.listMemberInvitations.mockResolvedValue({
+      data: { items: [{ id: 'i1', email: 'anya@example.com', createdAt: '2026-12-14T10:00:00Z' }] },
+    })
+    fireEvent.change(screen.getByPlaceholderText('student@school.ru'), {
+      target: { value: 'anya@example.com, nobody@example.com, oops' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Пригласить/ }))
+    await waitFor(() =>
+      expect(api.addMembers).toHaveBeenCalledWith(undefined, {
+        text: 'anya@example.com, nobody@example.com, oops',
+      }),
+    )
+    expect(await screen.findByText('Отправлено 2 приглашения')).toBeTruthy()
+    expect(await screen.findByText('Это не адреса email: oops')).toBeTruthy()
+    const pending = await screen.findByTestId('member-invitations')
+    expect(within(pending).getByText('anya@example.com')).toBeTruthy()
+
+    api.cancelMemberInvitation.mockResolvedValue({})
+    api.listMemberInvitations.mockResolvedValue({ data: { items: [] } })
+    fireEvent.click(within(pending).getByRole('button', { name: 'Отозвать' }))
+    const confirms = await screen.findAllByRole('button', { name: 'Отозвать' })
+    fireEvent.click(confirms[confirms.length - 1])
+    await waitFor(() => expect(api.cancelMemberInvitation).toHaveBeenCalledWith(undefined, 'i1'))
   })
 
   it('opens on the newest assignment', async () => {

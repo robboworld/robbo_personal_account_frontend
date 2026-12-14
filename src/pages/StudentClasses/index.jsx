@@ -13,6 +13,7 @@ import {
 } from './AssignmentStatus'
 import EditableSubmissionNote from './EditableSubmissionNote'
 import FileAssignmentItem from './FileAssignmentItem'
+import Invitations from './Invitations'
 import SubmissionNoteModal from './SubmissionNoteModal'
 import { AssignmentList, ClassCardFrame, ClassName, ClassTeacher, LeaveButton } from './styles'
 
@@ -297,6 +298,8 @@ const StudentClassesPage = () => {
             </Button>
           </Space.Compact>
         )}
+        {/* A kid account joins no other class, so it is not asked to. */}
+        {!isKid && <Invitations onJoined={load} />}
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '2rem 0' }}>
             <Spin />

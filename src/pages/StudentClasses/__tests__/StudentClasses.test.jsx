@@ -7,6 +7,7 @@ import { renderPage } from '@/testUtils'
 
 jest.mock('@/api/teacherClass', () => ({
   listStudentClasses: jest.fn(),
+  listStudentInvitations: jest.fn(() => Promise.resolve({ data: { items: [] } })),
   listStudentAssignments: jest.fn(),
   joinClass: jest.fn(),
   leaveClass: jest.fn(),
