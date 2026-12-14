@@ -8,6 +8,13 @@ describe('static server', () => {
     })
   })
 
+  it('does not name the server framework and forbids MIME sniffing', () => {
+    cy.request('/').then(res => {
+      expect(res.headers).not.to.have.property('x-powered-by')
+      expect(res.headers['x-content-type-options']).to.eq('nosniff')
+    })
+  })
+
   it('answers 404 for a missing chunk instead of the app shell', () => {
     cy.request({ url: '/999.deadbeef.js', failOnStatusCode: false }).its('status').should('eq', 404)
   })
