@@ -13,12 +13,6 @@ import {
   MY_COURSES_ROUTE,
   OIDC_CALLBACK_ROUTE,
   PROFILE_PAGE_ROUTE,
-  TEACHERS_PAGE_ROUTE,
-  CLIENTS_ROUTE,
-  UNIT_ADMINS_ROUTE,
-  ROBBO_UNITS_ROUTE,
-  ROBBO_UNIT_STUDENT_GROUPS_PAGE,
-  ROBBO_GROUPS_ROUTE,
   SEND_NOTIFICATION_ROUTE,
   USERS_ROUTE,
   ADMIN_STORAGE_ROUTE,
@@ -50,7 +44,6 @@ import {
 } from '@/constants'
 import Loader from '@/components/Loader'
 import AuthenticatedShell from '@/components/AuthenticatedLayout/AuthenticatedLayout'
-import LegacySection from '@/components/LegacySection'
 import ProdBuildWarning from '@/components/ProdBuildWarning'
 import { ProtectedRoute, PublicAuthGate } from '@/helpers'
 import { useIsKidAccount } from '@/helpers/kidAccount'
@@ -72,11 +65,6 @@ const OidcCallback = lazy(() => import('@/pages/OidcCallback'))
 const ClassLoginPage = lazy(() => import('@/pages/ClassLogin'))
 const ClassCardLoginPage = lazy(() => import('@/pages/ClassLogin/CardLogin'))
 const ClassCodeEntryPage = lazy(() => import('@/pages/ClassLogin/CodeEntry'))
-const TeachersPage = lazy(() => import('@/pages/Teachers'))
-const ClientsPageContainer = lazy(() => import('@/containers/ClientsContainer'))
-const UnitAdminsPage = lazy(() => import('@/pages/UnitAdmins'))
-const RobboUnitsPage = lazy(() => import('@/pages/RobboUnits'))
-const RobboGroups = lazy(() => import('@/pages/RobboGroups'))
 const SendNotificationPage = lazy(() => import('@/pages/SendNotification'))
 const UserModerationPage = lazy(() => import('@/pages/UserModeration'))
 const AdminStoragePage = lazy(() => import('@/pages/AdminStorage'))
@@ -98,10 +86,6 @@ const STANDARD_ROLES = [STUDENT, TEACHER, PARENT, FREE_LISTENER, UNIT_ADMIN, SUP
 const wrapProtected = (allowedRoles, element) => (
   <ProtectedRoute allowedRoles={allowedRoles}>{element}</ProtectedRoute>
 )
-
-// Backed by the legacy Postgres: unavailable (with an explanation) while it is off.
-const wrapLegacy = (allowedRoles, element) =>
-  wrapProtected(allowedRoles, <LegacySection>{element}</LegacySection>)
 
 // A teacher-made kid account has no courses or tariffs (architecture/ADR_CLASS_KID_LOGIN.md):
 // a link or an old bookmark there shows what a full account adds instead.
@@ -167,28 +151,10 @@ const AppRoutes = () => (
         element={wrapFullAccountOnly(STANDARD_ROLES, <LmsRedirect />)}
       />
       <Route path={FULL_ACCOUNT_ROUTE} element={wrapProtected([STUDENT], <FullAccountPage />)} />
-      <Route path={CLIENTS_ROUTE} element={wrapLegacy([SUPER_ADMIN], <ClientsPageContainer />)} />
-      <Route
-        path={TEACHERS_PAGE_ROUTE}
-        element={wrapLegacy([SUPER_ADMIN, UNIT_ADMIN], <TeachersPage />)}
-      />
       <Route path={PROFILE_PAGE_ROUTE} element={wrapProtected(STANDARD_ROLES, <ProfilePage />)} />
       <Route
         path={CUSTOMIZATION_PAGE_ROUTE}
         element={wrapProtected(STANDARD_ROLES, <CustomizationPage />)}
-      />
-      <Route path={UNIT_ADMINS_ROUTE} element={wrapLegacy([SUPER_ADMIN], <UnitAdminsPage />)} />
-      <Route
-        path={ROBBO_UNITS_ROUTE}
-        element={wrapLegacy([SUPER_ADMIN, UNIT_ADMIN], <RobboUnitsPage />)}
-      />
-      <Route
-        path={ROBBO_UNIT_STUDENT_GROUPS_PAGE}
-        element={wrapLegacy([SUPER_ADMIN, UNIT_ADMIN], <RobboGroups />)}
-      />
-      <Route
-        path={ROBBO_GROUPS_ROUTE}
-        element={wrapLegacy([SUPER_ADMIN, UNIT_ADMIN], <RobboGroups />)}
       />
       <Route
         path={SEND_NOTIFICATION_ROUTE}

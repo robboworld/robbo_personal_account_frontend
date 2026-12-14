@@ -3,7 +3,6 @@ import { matchPath, useLocation } from 'react-router-dom'
 import { useIntl } from 'react-intl'
 
 import {
-  CLIENTS_ROUTE,
   CUSTOMIZATION_PAGE_ROUTE,
   DEVICE_LINK_ROUTE,
   FULL_ACCOUNT_ROUTE,
@@ -15,16 +14,11 @@ import {
   PAYMENT_RECEIPT_ROUTE,
   PROFILE_PAGE_ROUTE,
   PUBLIC_PROJECTS_ROUTE,
-  ROBBO_GROUPS_ROUTE,
-  ROBBO_UNIT_STUDENT_GROUPS_PAGE,
-  ROBBO_UNITS_ROUTE,
   SCRATCH_HUB_ROUTE,
   SEND_NOTIFICATION_ROUTE,
   STUDENT_CLASSES_ROUTE,
   TEACHER_CLASS_BOARD_ROUTE,
   TEACHER_CLASSES_ROUTE,
-  TEACHERS_PAGE_ROUTE,
-  UNIT_ADMINS_ROUTE,
   USERS_ROUTE,
   ADMIN_STORAGE_ROUTE,
 } from '@/constants'
@@ -49,12 +43,6 @@ const PAGE_TITLES = [
   [USERS_ROUTE, 'sidebar_data.users'],
   [ADMIN_STORAGE_ROUTE, 'sidebar_data.admin_storage'],
   [SEND_NOTIFICATION_ROUTE, 'sidebar_data.send_notification'],
-  [CLIENTS_ROUTE, 'sidebar_data.clients'],
-  [TEACHERS_PAGE_ROUTE, 'sidebar_data.teachers'],
-  [UNIT_ADMINS_ROUTE, 'sidebar_data.unit_admins'],
-  [ROBBO_UNIT_STUDENT_GROUPS_PAGE, 'sidebar_data.robbo_groups'],
-  [ROBBO_UNITS_ROUTE, 'sidebar_data.robbo_units'],
-  [ROBBO_GROUPS_ROUTE, 'sidebar_data.robbo_groups'],
 ]
 
 export function pageTitleId(pathname) {

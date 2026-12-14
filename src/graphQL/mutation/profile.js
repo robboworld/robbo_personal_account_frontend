@@ -1,6 +1,5 @@
 import {
   graphQLClient,
-  parentQuerysGQL,
   studentMutationsGQL,
   parentMutationsGQL,
   teacherMutationsGQL,
@@ -15,7 +14,6 @@ export const profileMutationsGQL = {}
 export const profileMutationsGraphQL = {
   UpdateProfile(input, role) {
     let update = {}
-    let refetchQueries = null
     let gqlString = null
     switch (role) {
       case STUDENT:
@@ -37,7 +35,6 @@ export const profileMutationsGraphQL = {
             })
           },
         }
-        refetchQueries = [{ query: parentQuerysGQL.GET_ALL_PARENTS }]
         break
       case FREE_LISTENER:
         gqlString = freeListenerMutationsGQL.UPDATE_FREE_LISTENER
@@ -55,7 +52,6 @@ export const profileMutationsGraphQL = {
       mutation: gqlString,
       variables: input,
       ...update,
-      refetchQueries,
     })
   },
 }

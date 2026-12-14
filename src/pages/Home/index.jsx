@@ -8,13 +8,9 @@ import {
   ArrowRightOutlined,
   ProjectOutlined,
   BookOutlined,
-  TeamOutlined,
   UserOutlined,
-  BankOutlined,
   GroupOutlined,
-  SafetyCertificateOutlined,
   GlobalOutlined,
-  CustomerServiceOutlined,
   EditOutlined,
   LockOutlined,
 } from '@ant-design/icons'
@@ -50,17 +46,11 @@ import { FullAccountBanner, KidBadge } from '@/components/FullAccount'
 import { openLms, getSelectedNavBarKeyFromPath, useAuthRole } from '@/helpers'
 import { KID_LOCKED_NAV_KEYS, useIsKidAccount } from '@/helpers/kidAccount'
 import { greetingName } from '@/helpers/greetingName'
-import { LEGACY_ADMIN_ROUTES, useLegacyAdminEnabled } from '@/helpers/legacyAdminSection'
 import { profileGQL } from '@/graphQL/query/profile'
 import {
   PROFILE_PAGE_ROUTE,
   MY_PROJECTS_ROUTE,
   PUBLIC_PROJECTS_ROUTE,
-  TEACHERS_PAGE_ROUTE,
-  ROBBO_UNITS_ROUTE,
-  ROBBO_GROUPS_ROUTE,
-  UNIT_ADMINS_ROUTE,
-  CLIENTS_ROUTE,
   USER_ROLE_MESSAGE_IDS,
   UNIT_ADMIN,
   SUPER_ADMIN,
@@ -80,11 +70,7 @@ const ACTION_ICONS = {
   lms: BookOutlined,
   projects: ProjectOutlined,
   publicProjects: GlobalOutlined,
-  teachers: TeamOutlined,
-  units: BankOutlined,
   groups: GroupOutlined,
-  unitAdmins: SafetyCertificateOutlined,
-  clients: CustomerServiceOutlined,
   create: EditOutlined,
 }
 
@@ -157,46 +143,6 @@ const QUICK_ACTION_DEFS = [
     accent: 'green',
     gridSpan: 4,
   },
-  {
-    key: 'teachers',
-    titleId: 'home.action.teachers.title',
-    descriptionId: 'home.action.teachers.description',
-    path: TEACHERS_PAGE_ROUTE,
-    roles: [UNIT_ADMIN, SUPER_ADMIN],
-    iconKey: 'teachers',
-  },
-  {
-    key: 'units',
-    titleId: 'home.action.units.title',
-    descriptionId: 'home.action.units.description',
-    path: ROBBO_UNITS_ROUTE,
-    roles: [UNIT_ADMIN, SUPER_ADMIN],
-    iconKey: 'units',
-  },
-  {
-    key: 'groups',
-    titleId: 'home.action.groups.title',
-    descriptionId: 'home.action.groups.description',
-    path: ROBBO_GROUPS_ROUTE,
-    roles: [UNIT_ADMIN, SUPER_ADMIN],
-    iconKey: 'groups',
-  },
-  {
-    key: 'unitAdmins',
-    titleId: 'home.action.unit_admins.title',
-    descriptionId: 'home.action.unit_admins.description',
-    path: UNIT_ADMINS_ROUTE,
-    roles: [SUPER_ADMIN],
-    iconKey: 'unitAdmins',
-  },
-  {
-    key: 'clients',
-    titleId: 'home.action.clients.title',
-    descriptionId: 'home.action.clients.description',
-    path: CLIENTS_ROUTE,
-    roles: [SUPER_ADMIN],
-    iconKey: 'clients',
-  },
 ]
 
 // Staff roles get a badge on the hero; students, parents and free listeners do not.
@@ -239,7 +185,6 @@ const Home = () => {
   const role = useAuthRole()
   // A teacher-made kid account: courses are shown locked, with who opens them.
   const isKid = useIsKidAccount()
-  const legacyEnabled = useLegacyAdminEnabled()
   const { data: profileData } = useQuery(profileGQL.GET_USER, { fetchPolicy: 'cache-first' })
 
   useEffect(() => {
@@ -255,11 +200,9 @@ const Home = () => {
   const profile = profileData?.GetUser?.userHttp
   const firstName = greetingName(profile || {}, isKid)
 
-  // Legacy-database sections only open errors while that database is off.
   const quickActions = QUICK_ACTION_DEFS.filter(
     ({ roles, path }) =>
       (!roles || roles.includes(role)) &&
-      (legacyEnabled || !LEGACY_ADMIN_ROUTES.has(path)) &&
       (CLASSES_ROLES.includes(role) || !CLASSES_ROUTES.includes(path)),
   ).map(action => {
     if (!isKid) {

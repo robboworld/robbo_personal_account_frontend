@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react'
-import { Alert, message, notification } from 'antd'
+import React from 'react'
+import { Alert, notification } from 'antd'
 import { useMutation, useQuery } from '@apollo/client/react'
 import { useLocation } from 'react-router-dom'
 import { useIntl } from 'react-intl'
@@ -15,7 +15,6 @@ import {
   parentMutationsGQL,
   profileGQL,
   studentMutationsGQL,
-  studentQuerysGQL,
   superAdminMutationsGQL,
   teacherMutationsGQL,
   unitAdminMutationsGQL,
@@ -67,8 +66,8 @@ const PEEK_EDITORS = {
   [PARENT]: [SUPER_ADMIN],
 }
 
-/** One profile (own or peeked): GetUser, children for parents, and the role's update mutation. */
-const RoleProfile = ({ role, peekUserId, peekUserRole, parentId, accessUpdate }) => {
+/** One profile (own or peeked): GetUser and the role's update mutation. */
+const RoleProfile = ({ role, peekUserId, peekUserRole, accessUpdate }) => {
   const intl = useIntl()
   const { View, mutation, updateProp } = PROFILE_BY_ROLE[role]
   const peek = Boolean(peekUserId)
@@ -77,18 +76,6 @@ const RoleProfile = ({ role, peekUserId, peekUserRole, parentId, accessUpdate })
     variables: peek ? { peekUserId, peekUserRole } : undefined,
   })
   // user.error is shown inline by ProfilePageShell; one message is enough.
-
-  const children = useQuery(studentQuerysGQL.GET_STUDENTS_BY_PARENT_ID, {
-    variables: { parentId },
-    skip: role !== PARENT || !parentId,
-  })
-  useEffect(() => {
-    if (children.error) {
-      message.error(apiErrorMessage(children.error, intl))
-    }
-    // Once per error, not when the locale object changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [children.error])
 
   const [update] = useMutation(mutation, {
     // Own profile: reload it so the header and form show the saved values.
@@ -110,7 +97,6 @@ const RoleProfile = ({ role, peekUserId, peekUserRole, parentId, accessUpdate })
     <View
       data={data}
       GetUser={data}
-      GetStudents={{ ...children.data, loading: children.loading }}
       {...{ [updateProp]: update }}
       accessUpdate={accessUpdate}
       peekUserId={peekUserId}
@@ -119,7 +105,7 @@ const RoleProfile = ({ role, peekUserId, peekUserRole, parentId, accessUpdate })
   )
 }
 
-const ProfileContainer = ({ userId, userRole }) => {
+const ProfileContainer = ({ userRole }) => {
   const intl = useIntl()
   const location = useLocation()
   const peekUserId = location?.state?.userId
@@ -134,7 +120,6 @@ const ProfileContainer = ({ userId, userRole }) => {
           role={peekUserRole}
           peekUserId={peekUserId}
           peekUserRole={peekUserRole}
-          parentId={peekUserId}
           accessUpdate={!checkAccess(userRole, PEEK_EDITORS[peekUserRole])}
         />
       )
@@ -143,7 +128,7 @@ const ProfileContainer = ({ userId, userRole }) => {
   }
 
   if (PROFILE_BY_ROLE[userRole]) {
-    return <RoleProfile key={userRole} role={userRole} parentId={userId} />
+    return <RoleProfile key={userRole} role={userRole} />
   }
   return <Alert type='warning' showIcon title={intl.formatMessage({ id: 'profile.unavailable' })} />
 }

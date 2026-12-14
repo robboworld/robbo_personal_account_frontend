@@ -60,7 +60,6 @@ import {
   SidebarBrand,
 } from '@/components/AccountShell'
 import { clearAccessToken, getAccessToken } from '@/helpers/accessTokenMemory'
-import { useLegacyAdminEnabled, withoutLegacyAdminItems } from '@/helpers/legacyAdminSection'
 
 /** Build nav: primary → tools / tariffs / rest, with dividers. */
 const withSharedExploreItems = roleItems => buildSidebarItems(roleItems)
@@ -123,11 +122,8 @@ export default ({
     [Role, roleSideBarData],
   )
 
-  const legacyAdminEnabled = useLegacyAdminEnabled()
   const SideBarData = useMemo(() => {
-    const items = withSharedExploreItems(
-      withoutLegacyAdminItems(visibleRoleSideBarData, legacyAdminEnabled),
-    )
+    const items = withSharedExploreItems(visibleRoleSideBarData)
     return isKid
       ? lockForKidAccount(items, {
           lockedKeys: KID_LOCKED_NAV_KEYS,
@@ -135,7 +131,7 @@ export default ({
           fullAccountPath: FULL_ACCOUNT_ROUTE,
         })
       : items
-  }, [visibleRoleSideBarData, legacyAdminEnabled, isKid])
+  }, [visibleRoleSideBarData, isKid])
 
   const flatSideBarData = useMemo(() => flattenSidebarItems(SideBarData), [SideBarData])
 

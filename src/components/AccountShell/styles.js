@@ -935,30 +935,6 @@ export const staggerItem = {
   },
 }
 
-export const ParentLayout = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-  align-items: start;
-
-  ${theme.above.large`
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: 1.5rem;
-  `}
-`
-
-export const ChildrenPanel = styled(Panel)`
-  height: fit-content;
-`
-
-export const ChildrenListHeader = styled.h2`
-  margin: 0 0 1rem;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: ${colors.secondary};
-`
-
 export const SidebarShell = styled.div`
   --sidebar-collapse-duration: 300ms;
   --sidebar-collapse-ease: cubic-bezier(0.22, 1, 0.36, 1);

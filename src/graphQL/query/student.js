@@ -25,66 +25,6 @@ export const studentQuerysGQL = {
     }
   `,
 
-  GET_STUDENTS_BY_ROBBO_GROUP_ID: gql`
-    query GetStudentsByRobboGroup($robboGroupId: String!) {
-      GetStudentsByRobboGroup(robboGroupId: $robboGroupId) {
-        ... on StudentHttpList {
-          students {
-            userHttp {
-              id
-              lastname
-              firstname
-              middlename
-            }
-          }
-        }
-        ... on Error {
-          message
-        }
-      }
-    }
-  `,
-
-  GET_STUDENTS_BY_ROBBO_UNIT_ID: gql`
-    query GetStudentsByRobboUnitId($robboUnitId: String!) {
-      GetStudentsByRobboUnitId(robboUnitId: $robboUnitId) {
-        ... on StudentHttpList {
-          students {
-            userHttp {
-              id
-              lastname
-              firstname
-              middlename
-            }
-          }
-        }
-        ... on Error {
-          message
-        }
-      }
-    }
-  `,
-
-  GET_STUDENTS_BY_PARENT_ID: gql`
-    query GetStudentsByParentId($parentId: String!) {
-      GetStudentsByParentId(parentId: $parentId) {
-        ... on StudentHttpList {
-          students {
-            userHttp {
-              id
-              lastname
-              firstname
-              middlename
-            }
-          }
-        }
-        ... on Error {
-          message
-        }
-      }
-    }
-  `,
-
   SEARCH_STUDENTS_BY_EMAIL: gql`
     query SearchStudentsByEmail($email: String!, $page: String!, $pageSize: String!) {
       SearchStudentsByEmail(email: $email, page: $page, pageSize: $pageSize) {
@@ -108,13 +48,6 @@ export const studentQuerysGQL = {
 }
 
 export const studentQuerysGraphQL = {
-  GetStudentsByParentId(parentId) {
-    return graphQLClient.query({
-      query: studentQuerysGQL.GET_STUDENTS_BY_PARENT_ID,
-      variables: parentId,
-    })
-  },
-
   GetStudentById(studentId) {
     return graphQLClient.query({
       query: studentQuerysGQL.GET_STUDENT_BY_ID,
@@ -129,20 +62,6 @@ export const studentQuerysGraphQL = {
         email,
         parentId,
       },
-    })
-  },
-
-  GetStudentsByRobboGroupId(robboGroupId) {
-    return graphQLClient.query({
-      query: studentQuerysGQL.GET_STUDENTS_BY_ROBBO_GROUP_ID,
-      variables: robboGroupId,
-    })
-  },
-
-  GetStudentsByRobboUnitId(robboUnitId) {
-    return graphQLClient.query({
-      query: studentQuerysGQL.GET_STUDENTS_BY_ROBBO_UNIT_ID,
-      variables: robboUnitId,
     })
   },
 }

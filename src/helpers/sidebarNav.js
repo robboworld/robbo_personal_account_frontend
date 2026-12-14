@@ -1,15 +1,10 @@
 import {
-  CLIENTS_ROUTE,
   MY_PROJECTS_ROUTE,
   MY_FILES_ROUTE,
   PROFILE_PAGE_ROUTE,
   CUSTOMIZATION_PAGE_ROUTE,
   PUBLIC_PROJECTS_ROUTE,
-  ROBBO_GROUPS_ROUTE,
-  ROBBO_UNITS_ROUTE,
   SEND_NOTIFICATION_ROUTE,
-  TEACHERS_PAGE_ROUTE,
-  UNIT_ADMINS_ROUTE,
   SCRATCH_HUB_ROUTE,
   MY_LICENSES_ROUTE,
   MY_SESSIONS_ROUTE,
@@ -52,9 +47,6 @@ const exactByRole = {
     [PROFILE_PAGE_ROUTE]: '1',
     [CUSTOMIZATION_PAGE_ROUTE]: 'customization',
     [MY_LICENSES_ROUTE]: 'my_licenses',
-    [ROBBO_UNITS_ROUTE]: '2',
-    [TEACHERS_PAGE_ROUTE]: '4',
-    [ROBBO_GROUPS_ROUTE]: '6',
     [SEND_NOTIFICATION_ROUTE]: 'send_notification',
   },
   [SUPER_ADMIN]: {
@@ -65,11 +57,6 @@ const exactByRole = {
     [ISSUE_LICENSE_ROUTE]: 'issue_license',
     [USERS_ROUTE]: 'users_moderation',
     [ADMIN_STORAGE_ROUTE]: 'admin_storage',
-    [CLIENTS_ROUTE]: '5',
-    [ROBBO_UNITS_ROUTE]: '6',
-    [ROBBO_GROUPS_ROUTE]: '7',
-    [UNIT_ADMINS_ROUTE]: '9',
-    [TEACHERS_PAGE_ROUTE]: '10',
     [SEND_NOTIFICATION_ROUTE]: 'send_notification',
   },
   [FREE_LISTENER]: {
@@ -126,46 +113,11 @@ export function getSelectedNavBarKeyFromPath(role, pathname) {
     return exact
   }
 
-  if (role === UNIT_ADMIN) {
-    if (pathname.startsWith(SEND_NOTIFICATION_ROUTE)) {
-      return 'send_notification'
-    }
-    if (pathname.startsWith(TEACHERS_PAGE_ROUTE)) {
-      return '4'
-    }
-    if (pathname.startsWith(ROBBO_GROUPS_ROUTE)) {
-      return '6'
-    }
-    if (pathname.startsWith(`${ROBBO_UNITS_ROUTE}/`) && pathname.includes('/groups')) {
-      return '6'
-    }
-    if (pathname.startsWith(ROBBO_UNITS_ROUTE)) {
-      return '2'
-    }
-  }
-
-  if (role === SUPER_ADMIN) {
-    if (pathname.startsWith(SEND_NOTIFICATION_ROUTE)) {
-      return 'send_notification'
-    }
-    if (pathname.startsWith(CLIENTS_ROUTE)) {
-      return '5'
-    }
-    if (pathname.startsWith(UNIT_ADMINS_ROUTE)) {
-      return '9'
-    }
-    if (pathname.startsWith(TEACHERS_PAGE_ROUTE)) {
-      return '10'
-    }
-    if (pathname.startsWith(ROBBO_GROUPS_ROUTE)) {
-      return '7'
-    }
-    if (pathname.startsWith(`${ROBBO_UNITS_ROUTE}/`) && pathname.includes('/groups')) {
-      return '7'
-    }
-    if (pathname.startsWith(ROBBO_UNITS_ROUTE)) {
-      return '6'
-    }
+  if (
+    (role === UNIT_ADMIN || role === SUPER_ADMIN) &&
+    pathname.startsWith(SEND_NOTIFICATION_ROUTE)
+  ) {
+    return 'send_notification'
   }
 
   return undefined
