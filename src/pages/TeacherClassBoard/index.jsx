@@ -96,6 +96,7 @@ const TeacherClassBoardPage = () => {
   const [assignOpen, setAssignOpen] = useState(false)
   const [assigning, setAssigning] = useState(false)
   const [membersOpen, setMembersOpen] = useState(false)
+  const [invitations, setInvitations] = useState([])
   const [renameOpen, setRenameOpen] = useState(false)
   const [coTeachersOpen, setCoTeachersOpen] = useState(false)
   const [reviewProject, setReviewProject] = useState(null)
@@ -289,29 +290,51 @@ const TeacherClassBoardPage = () => {
     }
   }
 
+  // Pending invitations by email. The list shows only the emails typed here: whether one belongs
+  // to an LMS account is the student's to say, by accepting.
+  const loadInvitations = useCallback(async () => {
+    try {
+      const { data } = await api.listMemberInvitations(classId)
+      setInvitations(data.items || [])
+    } catch (e) {
+      fail(e, 'teacher_board.load_error')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [classId, intl])
+
+  useEffect(() => {
+    if (membersOpen) loadInvitations()
+  }, [membersOpen, loadInvitations])
+
   const onAddMembers = async values => {
     try {
       const { data } = await api.addMembers(classId, { text: values.text })
-      const missing = data.missing || []
+      const invalid = data.invalid || []
       message.success(
-        intl.formatMessage(
-          { id: 'teacher_board.members_added' },
-          { added: (data.added || []).length },
-        ),
+        intl.formatMessage({ id: 'teacher_board.members_invited' }, { count: data.invited || 0 }),
       )
-      if (missing.length) {
+      if (invalid.length) {
         message.warning(
           intl.formatMessage(
-            { id: 'teacher_board.members_missing' },
-            { emails: missing.join(', ') },
+            { id: 'teacher_board.members_invalid' },
+            { emails: invalid.join(', ') },
           ),
         )
       }
       membersForm.resetFields()
-      refreshAll()
+      loadInvitations()
     } catch (e) {
       fail(e)
     }
+  }
+
+  const onCancelInvitation = async invitation => {
+    try {
+      await api.cancelMemberInvitation(classId, invitation.id)
+    } catch (e) {
+      fail(e)
+    }
+    loadInvitations()
   }
 
   // Without an LMS user id the server cannot address the student.
@@ -1009,9 +1032,40 @@ const TeacherClassBoardPage = () => {
             <TextArea rows={4} placeholder='student@school.ru' />
           </Form.Item>
           <Button type='primary' htmlType='submit' icon={<UserAddOutlined />}>
-            <FormattedMessage id='teacher_board.add' />
+            <FormattedMessage id='teacher_board.invite' />
           </Button>
         </Form>
+        <List
+          style={{ marginTop: 16 }}
+          size='small'
+          data-testid='member-invitations'
+          header={intl.formatMessage(
+            { id: 'teacher_board.invitations_count' },
+            { count: invitations.length },
+          )}
+          dataSource={invitations}
+          locale={{ emptyText: ' ' }}
+          renderItem={inv => (
+            <List.Item
+              actions={[
+                <Popconfirm
+                  key='cancel'
+                  title={intl.formatMessage(
+                    { id: 'teacher_board.invitation_cancel_confirm' },
+                    { email: inv.email },
+                  )}
+                  okText={intl.formatMessage({ id: 'teacher_board.invitation_cancel' })}
+                  cancelText={intl.formatMessage({ id: 'common.cancel' })}
+                  onConfirm={() => onCancelInvitation(inv)}>
+                  <Button type='link' danger>
+                    <FormattedMessage id='teacher_board.invitation_cancel' />
+                  </Button>
+                </Popconfirm>,
+              ]}>
+              {inv.email}
+            </List.Item>
+          )}
+        />
         <List
           style={{ marginTop: 16 }}
           size='small'

@@ -57,6 +57,7 @@ const KNOWN_ERRORS = {
   not_a_teacher: 'errors.not_a_teacher',
   already_co_teacher: 'errors.already_co_teacher',
   too_many_co_teachers: 'errors.too_many_co_teachers',
+  too_many_invitations: 'errors.too_many_invitations',
   bad_co_teacher_term: 'errors.bad_co_teacher_term',
   co_teacher_cannot_join: 'errors.co_teacher_cannot_join',
   not_found: 'errors.not_found',
