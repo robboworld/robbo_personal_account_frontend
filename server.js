@@ -5,6 +5,14 @@ const express = require('express')
 const app = express()
 const port = process.env.PORT || 3000
 
+// The site is public: "X-Powered-By: Express" only tells scanners what to try.
+app.disable('x-powered-by')
+// Browsers must not guess a type: a mislabelled upload or asset never runs as a script.
+app.use(function (req, res, next) {
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  next()
+})
+
 // Webpack output names carry a content hash, so those files never change: cache them for a
 // year. Everything else (index.html above all) is revalidated, so a deploy is picked up on
 // the next load and the new index.html points at the new hashes.
