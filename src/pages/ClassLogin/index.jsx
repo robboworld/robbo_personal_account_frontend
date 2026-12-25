@@ -21,7 +21,7 @@ const SECRET_LENGTH = 5
 const page = {
   minHeight: '100vh',
   padding: '24px 16px 48px',
-  background: '#f5f9ff',
+  background: 'linear-gradient(#def7ed, #f5f9ff)',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -33,8 +33,9 @@ const tile = selected => ({
   alignItems: 'center',
   justifyContent: 'center',
   gap: 6,
-  padding: 10,
-  minHeight: 120,
+  padding: 5,
+  minWidth: 0,
+  minHeight: 'clamp(88px, 23vw, 120px)',
   borderRadius: 16,
   border: `3px solid ${selected ? '#1677ff' : '#e0e7f1'}`,
   background: '#fff',
@@ -122,8 +123,9 @@ const PicturePad = ({ kid, slug, onBack }) => {
         icon={<ArrowLeftOutlined />}
         onClick={onBack}
         aria-label={intl.formatMessage({ id: 'class_login.back' })}
-        style={{ float: 'left' }}
-      />
+        style={{ display: 'block' }}>
+        <FormattedMessage id='class_login.back' />
+      </Button>
       <KidAvatar index={kid.avatar} size={88} />
       <Title level={3} style={{ marginTop: 4 }}>
         {kid.name}
@@ -132,6 +134,12 @@ const PicturePad = ({ kid, slug, onBack }) => {
         <FormattedMessage id='class_login.tap_pictures' />
       </Text>
 
+      <div role='status' style={{ marginTop: 8 }}>
+        <FormattedMessage
+          id='class_login.progress'
+          values={{ count: picked.length, total: SECRET_LENGTH }}
+        />
+      </div>
       <div
         style={{
           display: 'flex',
@@ -146,15 +154,15 @@ const PicturePad = ({ kid, slug, onBack }) => {
           <div
             key={i}
             style={{
-              width: 50,
-              height: 50,
+              width: 'clamp(40px, 12vw, 50px)',
+              height: 'clamp(40px, 12vw, 50px)',
               borderRadius: 12,
               border: '3px dashed #9ab',
               display: 'grid',
               placeItems: 'center',
               background: '#fff',
             }}>
-            {picked[i] !== undefined ? <KidPicture index={picked[i]} size={38} /> : null}
+            {picked[i] !== undefined ? <KidPicture index={picked[i]} size={32} /> : null}
           </div>
         ))}
         <Button
@@ -178,12 +186,13 @@ const PicturePad = ({ kid, slug, onBack }) => {
       ) : null}
 
       <Spin spinning={sending}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           {Array.from({ length: KID_PICTURE_COUNT }, (_, i) => (
             <button
               key={i}
               type='button'
               style={tile(false)}
+              disabled={sending}
               onClick={() => pick(i)}
               aria-label={intl.formatMessage({ id: `kid_picture.${kidPictureKey(i)}` })}>
               <KidPicture index={i} size={72} />
@@ -246,6 +255,9 @@ const ClassLoginPage = () => {
 
   return (
     <div style={page}>
+      <Text type='secondary'>
+        <FormattedMessage id='class_login.steps' />
+      </Text>
       <Title level={2} style={{ textAlign: 'center' }}>
         {data.className}
       </Title>

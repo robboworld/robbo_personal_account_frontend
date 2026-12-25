@@ -34,6 +34,7 @@ import {
   IntroInner,
   IntroLede,
   IntroLinks,
+  QuickGuide,
   IntroMascot,
   IntroTitle,
   IntroVisual,
@@ -79,11 +80,7 @@ import RobboSiteFooter from '@/components/RobboSiteFooter/RobboSiteFooter'
 import RobboGuestFonts from '@/theme/robboGuestFonts'
 import robboGuestTokens from '@/theme/robboGuestTokens'
 import { getScratchEditorUrl } from '@/utils/scratchEditor'
-import {
-  CLASS_LOGIN_CODE_ROUTE,
-  EXPLORE_ROUTE,
-  MY_LICENSES_ROUTE,
-} from '@/constants'
+import { CLASS_LOGIN_CODE_ROUTE, EXPLORE_ROUTE, MY_LICENSES_ROUTE } from '@/constants'
 import { lmsRegisterUrl, takeAfterLogout } from '@/helpers/oidcSession'
 import {
   devicesSessionsLine,
@@ -217,11 +214,11 @@ const tariffPrice = (intl, plan, limits) =>
   plan.price
     ? intl.formatMessage(plan.price)
     : limits.amount > 0
-    ? intl.formatMessage(
-        { id: 'tariff.price_year' },
-        { price: formatTariffPrice(intl, limits.amount) },
-      )
-    : formatTariffPrice(intl, 0)
+      ? intl.formatMessage(
+          { id: 'tariff.price_year' },
+          { price: formatTariffPrice(intl, limits.amount) },
+        )
+      : formatTariffPrice(intl, 0)
 
 const LandingProjectCard = ({ project, onOpen }) => {
   const intl = useIntl()
@@ -249,6 +246,7 @@ const Landing = () => {
   const intl = useIntl()
   const t = descriptor => intl.formatMessage(descriptor)
   const navigate = useNavigate()
+  const [flight, setFlight] = useState(0)
   const createHref = getScratchEditorUrl()
   const tariffs = useTariffs()
   const olympiadStage = currentOlympiadStage(OLYMPIAD_TIMELINE)
@@ -378,6 +376,9 @@ const Landing = () => {
         </Intro>
 
         <IntroLinks aria-label={intl.formatMessage({ id: 'landing.links.aria' })}>
+          <a href='#guide'>
+            <FormattedMessage id='landing.guide.title' />
+          </a>
           <a href='#about'>
             <FormattedMessage id='landing.links.about' />
           </a>
@@ -385,6 +386,23 @@ const Landing = () => {
             <FormattedMessage id='landing.links.educators' />
           </a>
         </IntroLinks>
+
+        <QuickGuide id='guide'>
+          <h2>
+            <FormattedMessage id='landing.guide.title' />
+          </h2>
+          <ol>
+            <li>
+              <FormattedMessage id='landing.guide.class' />
+            </li>
+            <li>
+              <FormattedMessage id='landing.guide.create' />
+            </li>
+            <li>
+              <FormattedMessage id='landing.guide.save' />
+            </li>
+          </ol>
+        </QuickGuide>
 
         <Band id='featured' {...sectionReveal}>
           <BandInner>
@@ -598,7 +616,23 @@ const Landing = () => {
                 </CtaRow>
               </div>
               <EducatorsVisual>
-                <img src={`${staticBase}/official_img_1.png`} alt='' />
+                <h3>
+                  <FormattedMessage id='landing.rocket.title' />
+                </h3>
+                <div>
+                  <span>
+                    <FormattedMessage id='landing.rocket.block' />
+                  </span>
+                  <button type='button' onClick={() => setFlight(n => n + 1)}>
+                    <FormattedMessage id='landing.rocket.run' />
+                  </button>
+                </div>
+                <img
+                  key={flight}
+                  className={flight ? 'flying' : ''}
+                  src='/avatars/ava11.svg'
+                  alt=''
+                />
               </EducatorsVisual>
             </EducatorsGrid>
           </BandInner>

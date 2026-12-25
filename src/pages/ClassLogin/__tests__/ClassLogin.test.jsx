@@ -74,6 +74,7 @@ describe('ClassLoginPage', () => {
 
     fireEvent.click(await screen.findByText('Маша К.'))
     tap('Ракета', 'Яблоко', 'Яблоко', 'Мяч')
+    expect(screen.getByText('Выбрано картинок: 4 из 5')).toBeTruthy()
     expect(api.loginWithPictures).not.toHaveBeenCalled()
     tap('Зонтик')
 

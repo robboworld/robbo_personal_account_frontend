@@ -725,20 +725,92 @@ export const EducatorsGrid = styled.div`
   }
 `
 
-export const EducatorsVisual = styled.div`
-  overflow: hidden;
-  border-radius: 16px;
-  min-height: 220px;
-  background: ${t.greenLight};
-
-  img {
-    width: 100%;
-    height: 100%;
-    min-height: 220px;
-    object-fit: cover;
-    display: block;
+export const QuickGuide = styled.section`
+  ${inner}
+  padding-block: 1.5rem;
+  scroll-margin-top: 5rem;
+  h2 {
+    font-size: 1.4rem;
+    margin: 0 0 1rem;
   }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 2.5rem;
+    padding-left: 1.4rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+  li::marker {
+    color: ${t.green};
+    font-weight: 800;
+  }
+  @media (max-width: 800px) {
+    ol {
+      grid-template-columns: 1fr;
+    }
+  }
+`
 
+export const EducatorsVisual = styled.div`
+  position: relative;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 16px;
+  min-height: 260px;
+  background:
+    radial-gradient(circle, #ffffff55 1px, transparent 1.5px) 0 0 / 36px 36px,
+    #192d59;
+  color: white;
+  h3 {
+    color: white;
+    margin: 0 0 2rem;
+  }
+  div {
+    display: grid;
+    justify-items: start;
+    width: 62%;
+    gap: 1rem;
+  }
+  span,
+  button {
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+  span {
+    background: #2863bd;
+  }
+  button {
+    background: #83edb3;
+    color: #122954;
+    border: 0;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #adffd0;
+  }
+  img {
+    position: absolute;
+    right: 4%;
+    bottom: 12px;
+    width: min(30%, 120px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flying {
+      animation: rocketFlight 1.6s ease-in-out;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flying {
+      transform: translateY(-100px);
+    }
+  }
+  @keyframes rocketFlight {
+    45%,
+    65% {
+      transform: translateY(-100px);
+    }
+  }
   @media (max-width: 800px) {
     order: -1;
   }
