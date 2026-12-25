@@ -11,3 +11,11 @@ it.each(AVATAR_CATALOG)('ships $id with an image and both labels', ({ id, src, l
   expect(ru[labelKey]).toBeTruthy()
   expect(en[labelKey]).toBeTruthy()
 })
+
+it.each(['ava7', 'ava8', 'ava9', 'ava10'])('uses initials instead of retired %s', id => {
+  expect(getAvatarSrc(id)).toBeNull()
+})
+
+it('has 21 distinct avatar choices', () => {
+  expect(new Set(AVATAR_CATALOG.map(item => item.id)).size).toBe(21)
+})

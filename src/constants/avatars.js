@@ -1,23 +1,10 @@
 export const AVATAR_CATALOG = [
   { id: 'ava1', src: '/avatars/ava1.png', labelKey: 'customization.avatar.ava1' },
   { id: 'ava2', src: '/avatars/ava2.png', labelKey: 'customization.avatar.ava2' },
-  ...[
-    'ava3',
-    'ava4',
-    'ava5',
-    'ava6',
-    'ava7',
-    'ava8',
-    'ava9',
-    'ava10',
-    'ava11',
-    'ava12',
-    'ava13',
-    'ava14',
-  ].map(id => ({
-    id,
-    src: `/avatars/${id}.svg`,
-    labelKey: `customization.avatar.${id}`,
+  ...[3, 4, 5, 6, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25].map(number => ({
+    id: `ava${number}`,
+    src: `/avatars/ava${number}.svg`,
+    labelKey: `customization.avatar.ava${number}`,
   })),
 ]
 
