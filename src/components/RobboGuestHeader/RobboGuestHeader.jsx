@@ -24,12 +24,18 @@ const Main = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  column-gap: 16px;
+  flex-wrap: wrap;
+  gap: 6px 16px;
   width: 100%;
   max-width: 1600px;
   margin: 0 auto;
   min-height: ${robboGuestTokens.topbarHeight};
   padding: 6px 20px;
+
+  @media (max-width: 379px) {
+    padding-inline: 10px;
+    column-gap: 8px;
+  }
 
   @media (min-width: 992px) {
     column-gap: 24px;
@@ -45,7 +51,7 @@ const Main = styled.div`
 const Leading = styled.div`
   display: flex;
   align-items: center;
-  min-width: 0;
+  flex-shrink: 0;
 `
 
 const BrandLink = styled.a`
@@ -94,7 +100,7 @@ const Trailing = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  min-width: 0;
+  flex-shrink: 0;
 `
 
 const Actions = styled.div`
@@ -103,6 +109,10 @@ const Actions = styled.div`
   align-items: center;
   gap: 10px;
   margin: 0;
+
+  @media (max-width: 379px) {
+    gap: 6px;
+  }
 `
 
 const TopbarBtn = styled.a`
@@ -145,6 +155,10 @@ const TopbarBtn = styled.a`
     padding: 0 14px;
     font-size: clamp(11px, 3vw, 12.5px);
     border-radius: 14px;
+  }
+
+  @media (max-width: 379px) {
+    padding-inline: 8px;
   }
 `
 
