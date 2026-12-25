@@ -1,5 +1,5 @@
-import React from 'react'
-import { Collapse } from 'antd'
+import React, { useState } from 'react'
+import { Button, Modal } from 'antd'
 import { FormattedMessage } from 'react-intl'
 import styled from 'styled-components'
 
@@ -7,8 +7,9 @@ import { FILE_FORMAT_GROUPS, formatLabel } from '@/api/userFiles'
 
 const Formats = styled.dl`
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 0.35rem 1rem;
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 0.875rem;
 
@@ -30,30 +31,38 @@ const Formats = styled.dl`
   }
 `
 
-/** Which files may be uploaded, by kind; folded so the upload area stays short. */
-const FileFormats = () => (
-  <Collapse
-    ghost
-    size='small'
-    items={[
-      {
-        key: 'formats',
-        label: <FormattedMessage id='my_files.formats_title' />,
-        children: (
-          <Formats data-testid='file-formats'>
-            {FILE_FORMAT_GROUPS.map(group => (
-              <React.Fragment key={group.id}>
-                <dt>
-                  <FormattedMessage id={`my_files.format_group.${group.id}`} />
-                </dt>
-                <dd>{group.extensions.map(formatLabel).join(', ')}</dd>
-              </React.Fragment>
-            ))}
-          </Formats>
-        ),
-      },
-    ]}
-  />
-)
+// Keep the long list out of the page flow so opening it cannot resize the sidebar.
+const FileFormats = () => {
+  const [open, setOpen] = useState(false)
+  const title = <FormattedMessage id='my_files.formats_title' />
+  return (
+    <React.Fragment>
+      <Button
+        type='link'
+        aria-haspopup='dialog'
+        onClick={() => setOpen(true)}
+        style={{ whiteSpace: 'normal', height: 'auto' }}>
+        {title}
+      </Button>
+      <Modal
+        styles={{ header: { paddingInlineEnd: 32 } }}
+        title={title}
+        open={open}
+        footer={null}
+        onCancel={() => setOpen(false)}>
+        <Formats data-testid='file-formats'>
+          {FILE_FORMAT_GROUPS.map(group => (
+            <React.Fragment key={group.id}>
+              <dt>
+                <FormattedMessage id={`my_files.format_group.${group.id}`} />
+              </dt>
+              <dd>{group.extensions.map(formatLabel).join(', ')}</dd>
+            </React.Fragment>
+          ))}
+        </Formats>
+      </Modal>
+    </React.Fragment>
+  )
+}
 
 export default FileFormats

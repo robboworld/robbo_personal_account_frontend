@@ -20,6 +20,12 @@ const open = () => {
 describe('FileFormats', () => {
   it('lists every extension the upload accepts, once, under its kind', () => {
     const list = open()
+    expect(screen.getByRole('dialog').contains(list)).toBe(true)
+    expect(
+      screen
+        .getByRole('button', { name: 'Какие файлы можно загрузить' })
+        .parentElement.contains(list),
+    ).toBe(false)
     const all = FILE_FORMAT_GROUPS.flatMap(g => g.extensions)
     expect(new Set(all).size).toBe(all.length)
     expect([...ALLOWED_FILE_EXTENSIONS].sort()).toEqual([...all].sort())
